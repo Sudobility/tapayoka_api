@@ -9,9 +9,11 @@ import {
   vendorLocations,
   vendorModels,
 } from "../../db/schema.ts";
+import { randomUUID } from "node:crypto";
 import {
   vendorDeviceCreateSchema,
   vendorDeviceUpdateSchema,
+  deviceTestCommandSchema,
   ethAddressSchema,
   uuidSchema,
 } from "../../schemas/index.ts";
@@ -19,16 +21,24 @@ import {
   successResponse,
   errorResponse,
   verifySignedData,
+  piSuccessResponse,
   type VendorDevice,
   type VendorDeviceLookup,
   type DeleteResult,
+  type PiCommand,
+  type DeviceTestPayload,
 } from "@sudobility/tapayoka_types";
 import type { AppEnv } from "../../lib/hono-types.ts";
 import {
   getEntityWithPermission,
   getPermissionErrorStatus,
 } from "../../lib/entity-helpers.ts";
-import { verifyResponseSignature } from "../../services/crypto.ts";
+import { buildDeviceTestPayload } from "../../services/authorizationPayload.ts";
+import {
+  verifyResponseSignature,
+  signPayload,
+  getServerAddress,
+} from "../../services/crypto.ts";
 
 const devices = new Hono<AppEnv>();
 
@@ -480,5 +490,82 @@ devices.delete("/:walletAddress", async c => {
   const data: DeleteResult = { deleted: true };
   return c.json(successResponse(data));
 });
+
+/** POST /:walletAddress/test-command - Mint a server-signed press-and-hold
+ *  device-test command (HOLD on `state:"on"`, RELEASE on `state:"off"`) for a
+ *  single logical pin. Vendor-only and ownership-checked; the device still
+ *  verifies the server signature, nonce and short expiry. Returns the command
+ *  as `pi` for the app to relay over BLE. Not order-bound — this is bench
+ *  testing, not a buyer actuation. */
+devices.post(
+  "/:walletAddress/test-command",
+  zValidator("json", deviceTestCommandSchema),
+  async c => {
+    const walletAddress = c.req.param("walletAddress");
+    const parsedAddr = ethAddressSchema.safeParse(walletAddress);
+    if (!parsedAddr.success) {
+      return c.json(errorResponse("Invalid wallet address"), 400);
+    }
+
+    const { pinNumber, state } = c.req.valid("json");
+    const entitySlug = c.req.param("entitySlug");
+    const userId = c.get("firebaseUid");
+
+    const result = await getEntityWithPermission(entitySlug, userId, true);
+    if (result.error !== undefined) {
+      return c.json(
+        { ...errorResponse(result.error), errorCode: result.errorCode },
+        getPermissionErrorStatus(result.errorCode)
+      );
+    }
+
+    const db = getDb();
+
+    // Verify the device exists and this entity owns it (offering -> location).
+    const [device] = await db
+      .select()
+      .from(vendorDevices)
+      .where(eq(vendorDevices.walletAddress, walletAddress))
+      .limit(1);
+
+    if (!device || device.status === "Deleted") {
+      return c.json(errorResponse("Device not found"), 404);
+    }
+
+    const owned = await verifyOfferingOwnership(
+      db,
+      device.vendorOfferingId,
+      result.entity.id
+    );
+    if (!owned) {
+      return c.json(errorResponse("Device not found"), 404);
+    }
+
+    // Build and sign the HOLD/RELEASE command. Short expiry (60s): a test
+    // actuation is used immediately. The device replay-caches the nonce.
+    const payload: DeviceTestPayload = buildDeviceTestPayload(
+      pinNumber,
+      state,
+      randomUUID(),
+      Date.now()
+    );
+
+    const payloadJson = JSON.stringify(payload);
+    const serverSignature = await signPayload(payloadJson);
+
+    const pi: PiCommand = {
+      command: "EXECUTE",
+      data: payload as unknown as Record<string, unknown>,
+      signing: {
+        walletAddress: getServerAddress(),
+        message: payloadJson,
+        signature: serverSignature,
+      },
+    };
+
+    const data: VendorDevice = device;
+    return c.json(piSuccessResponse(data, pi));
+  }
+);
 
 export default devices;

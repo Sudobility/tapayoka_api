@@ -40,6 +40,13 @@ export const telemetryEventSchema = z.object({
   details: z.string().optional(),
 });
 
+// Press-and-hold device-test command: energize (on) or release (off) a single
+// logical pin. pinNumber is a logical pin (1..N) mapped to a GPIO on-device.
+export const deviceTestCommandSchema = z.object({
+  pinNumber: z.number().int().min(1).max(64),
+  state: z.enum(["on", "off"]),
+});
+
 // Vendor management schemas
 export const vendorLocationCreateSchema = z.object({
   name: z.string().min(1).max(255),

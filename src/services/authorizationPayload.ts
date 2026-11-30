@@ -3,6 +3,7 @@ import {
   type OfferingSignal,
   type PricingTier,
   type SlotAction,
+  type DeviceTestPayload,
   tierAuthorizationFields as deriveTierAuthorizationFields,
   resolveEffectiveAction,
   actionAuthorizationFields,
@@ -35,4 +36,24 @@ export function slotAuthorizationFields(
   seconds: number
 ): TierAuthorizationFields {
   return actionAuthorizationFields(resolveEffectiveAction(slot, tier), seconds);
+}
+
+/**
+ * Pure: build the signed `data` body for a press-and-hold device-test command.
+ * `state:"on"` → HOLD (energize the pin, no auto-off); `state:"off"` → RELEASE.
+ * `nonce` and `nowMs` are injected so the result is deterministic/testable; the
+ * route passes a random UUID and `Date.now()`. Expiry is 60s out.
+ */
+export function buildDeviceTestPayload(
+  pinNumber: number,
+  state: "on" | "off",
+  nonce: string,
+  nowMs: number
+): DeviceTestPayload {
+  return {
+    offeringType: state === "on" ? "HOLD" : "RELEASE",
+    pinNumber,
+    nonce,
+    exp: Math.floor((nowMs + 60 * 1000) / 1000),
+  };
 }
