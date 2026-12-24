@@ -6,8 +6,8 @@
       "name": "tapayoka_api",
       "dependencies": {
         "@hono/zod-validator": "~0.7.6",
-        "@sudobility/auth_service": "^1.1.36",
-        "@sudobility/entity_service": "^1.0.56",
+        "@sudobility/auth_service": "^1.1.37",
+        "@sudobility/entity_service": "^1.0.57",
         "@sudobility/tapayoka_types": "^0.0.73",
         "@sudobility/types": "^1.11.3",
         "drizzle-orm": "~0.45.4",
@@ -226,9 +226,9 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@sudobility/auth_service": ["@sudobility/auth_service@1.1.36", "https://npm.pkg.github.com/download/@sudobility/auth_service/1.1.36/52533bba20665ad48a45216e8663a930fdf546db", { "peerDependencies": { "@sudobility/types": "^1.11.2", "firebase-admin": "^13.0.0" } }, "sha512-Aq/5D4vQ5xf9iO0Od5SjlWWQcv7zjDNBFNATR7Gh5TxBRFRTg0DSowzNvyohMPFYZ9Ny9ngsaf6aTqz59uWewQ=="],
+    "@sudobility/auth_service": ["@sudobility/auth_service@1.1.37", "https://npm.pkg.github.com/download/@sudobility/auth_service/1.1.37/ad2e646ecb297a91e519058822be7901f8a247a9", { "peerDependencies": { "@sudobility/types": "^1.11.3", "firebase-admin": "^13.0.0" } }, "sha512-uJATc+vh9WPhpA/+qr/qTmKTbPivEvKn5mLtfJzziqmCtlTpe7pjsWqIxOhZvcRaF9J+aQCCbm3B5QypE+gmog=="],
 
-    "@sudobility/entity_service": ["@sudobility/entity_service@1.0.56", "https://npm.pkg.github.com/download/@sudobility/entity_service/1.0.56/fc31bd0f5bd05f6d055f5358c0bc112b43ba34dd", { "peerDependencies": { "@sudobility/types": "^1.11.2", "drizzle-orm": "^0.45.0", "hono": "^4.0.0" } }, "sha512-VX5ppoBP2HTkO1NYqpf1oLb8JFrkoN84cDVqOp3gPu9mGxY2m/twcvf/Dzg84aBm+2UuN2ZPK6bFjrQmND7N7A=="],
+    "@sudobility/entity_service": ["@sudobility/entity_service@1.0.57", "https://npm.pkg.github.com/download/@sudobility/entity_service/1.0.57/162213b7bf21fdbb2c4a2bf29cb052534351ef1c", { "peerDependencies": { "@sudobility/types": "^1.11.3", "drizzle-orm": "^0.45.0", "hono": "^4.0.0" } }, "sha512-Adq/2oeXUCuYZ16ww3zCUjfSBe0gDxIe7Y885j+eFhJqngeKrp2z4L90VvRLX9aarI2gJD/NAlm/pgXxqv1ZvQ=="],
 
     "@sudobility/tapayoka_types": ["@sudobility/tapayoka_types@0.0.73", "https://npm.pkg.github.com/download/@sudobility/tapayoka_types/0.0.73/35bf2c82804fb88bf652307c67a79dd503dde042", { "peerDependencies": { "@sudobility/types": "^1.11.3" } }, "sha512-P4n5mzL/ZEWcypkbqspF611PFfz2rkXXqg2P5DP+6+UCUoEWQHevCHTjeN6TMEw09wDUNXFBWbmZnWaHuTaiQQ=="],
 
