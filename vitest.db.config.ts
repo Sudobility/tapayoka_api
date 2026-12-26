@@ -10,7 +10,11 @@ export default defineConfig({
     fileParallelism: false,
     server: {
       deps: {
-        inline: ["@sudobility/auth_service", "@sudobility/entity_service"],
+        inline: [
+          "@sudobility/auth_service",
+          "@sudobility/entity_service",
+          "@sudobility/mcp_service",
+        ],
       },
     },
   },

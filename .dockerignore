@@ -60,6 +60,10 @@ README*
 CHANGELOG*
 plans/
 
+# ...except the skills served in the plugin download (GET /mcp/plugin.zip)
+!skills/
+!skills/**
+
 # Test files
 tests/
 test/

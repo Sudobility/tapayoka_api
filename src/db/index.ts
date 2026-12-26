@@ -3,6 +3,7 @@ import postgres from "postgres";
 import * as schema from "./schema.ts";
 import { getRequiredEnv } from "../lib/env-helper.ts";
 import { runEntityMigration } from "@sudobility/entity_service";
+import { initMcpOAuth } from "./mcp-oauth.ts";
 
 // Lazy-initialized database connection
 let db: ReturnType<typeof drizzle<typeof schema>> | null = null;
@@ -652,6 +653,9 @@ export async function initDatabase() {
   await connection`CREATE INDEX IF NOT EXISTS vendor_offerings_location_idx ON tapayoka.vendor_offerings(vendor_location_id)`;
   await connection`CREATE INDEX IF NOT EXISTS vendor_offerings_model_idx ON tapayoka.vendor_offerings(vendor_model_id)`;
   await connection`CREATE INDEX IF NOT EXISTS vendor_devices_offering_idx ON tapayoka.vendor_devices(vendor_offering_id)`;
+
+  // OAuth state for the MCP server (clients, requests, tokens)
+  await initMcpOAuth(connection);
 
   console.log("Database initialized successfully");
 }

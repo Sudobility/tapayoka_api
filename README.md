@@ -39,6 +39,10 @@ Loaded from `.env`, `.env.local`, `.env.<NODE_ENV>`, `.env.<NODE_ENV>.local` by
 - `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY`
 - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
 - `PORT` (default `3000`), `NODE_ENV`
+- `API_URL` — public origin of this API (MCP OAuth metadata and plugin download); set in
+  production
+- `APP_URL` — origin of the vendor web app that hosts the MCP approval page
+  (default `https://tapayoka.com`)
 - `TEST_DATABASE_URL` — used only by `bun run test:db`; must point at `localhost`
 
 ## Commands
@@ -88,6 +92,21 @@ liveness.
 Vendor-scoped operations live under `/entities/:entitySlug/*` (entity-scoped), not a flat
 `/vendor` prefix.
 
+## MCP server
+
+The API serves its own MCP server (`@sudobility/mcp_service`, wired in `src/mcp/`), so
+Claude and other MCP clients can use Tapayoka as the signed-in user:
+
+| Route | Purpose |
+|-------|---------|
+| `POST /mcp` | The MCP endpoint: one tool per API route above |
+| `GET /mcp/info` | What the apps show on their "connect" panel |
+| `GET /mcp/plugin.zip` | Claude plugin: the `skills/` folder plus an MCP config |
+| `/oauth/*`, `/.well-known/oauth-*` | OAuth sign-in for MCP clients |
+
+Users approve a connection at `APP_URL/oauth/authorize` in the vendor web app. Tools must
+stay in step with the routes; `bun run test:unit` fails when they do not (see `CLAUDE.md`).
+
 ## Database
 
 PostgreSQL schema `tapayoka`. `initDatabase()` (in `src/db/index.ts`) runs idempotent raw
@@ -95,7 +114,8 @@ PostgreSQL schema `tapayoka`. `initDatabase()` (in `src/db/index.ts`) runs idemp
 db:migrate`. Main tables: `users`, `entities`, `entity_members`, `entity_invitations`,
 `offerings`, `device_offerings`, `orders`, `authorizations`, `device_logs`, `admin_logs`,
 `vendor_locations`, `vendor_models`, `vendor_offerings`, `vendor_devices`,
-`vendor_device_slots`. (`entities`/`entity_members`/`entity_invitations` come from
+`vendor_device_slots`, `mcp_oauth_clients`, `mcp_oauth_requests`, `mcp_oauth_tokens` (the
+MCP server's OAuth state). (`entities`/`entity_members`/`entity_invitations` come from
 `@sudobility/entity_service`.) `drizzle-kit` is available but schema creation is done by
 raw SQL, not generated migrations.
 

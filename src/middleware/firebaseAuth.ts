@@ -1,9 +1,19 @@
 import type { Context, Next } from "hono";
-import { getFirebaseAdmin } from "../services/firebase.ts";
+import { verifyFirebaseIdToken } from "../services/firebase.ts";
+import { mcp } from "../mcp/index.ts";
 import { getDb } from "../db/index.ts";
 import { users } from "../db/schema.ts";
 import { eq } from "drizzle-orm";
 import type { AppEnv } from "../lib/hono-types.ts";
+
+/**
+ * The one place routes verify a bearer token. Besides Firebase ID tokens it
+ * accepts the MCP server's access tokens (`mcpat_...`), resolved to the user
+ * who approved the connection, so routes called by MCP tools authenticate as
+ * that user. An MCP token carries only uid / email / email_verified (no
+ * `name`, and `firebase.sign_in_provider` is "mcp").
+ */
+const verifyIdToken = mcp.wrapVerifyIdToken(verifyFirebaseIdToken);
 
 /**
  * Firebase authentication middleware.
@@ -22,8 +32,7 @@ export async function firebaseAuth(c: Context<AppEnv>, next: Next) {
   const token = authHeader.slice(7);
 
   try {
-    const admin = getFirebaseAdmin();
-    const decoded = await admin.auth().verifyIdToken(token);
+    const decoded = await verifyIdToken(token);
 
     if (!decoded.uid) {
       return c.json({ success: false, error: "Invalid token" }, 401);

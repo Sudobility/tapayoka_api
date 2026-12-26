@@ -26,3 +26,15 @@ export function getFirebaseAdmin(): admin.app.App {
 
   return firebaseApp;
 }
+
+/**
+ * Verify a Firebase ID token. This is the ORIGINAL verifier: it accepts only
+ * real Firebase logins. Route middleware uses the MCP-wrapped version (see
+ * `src/middleware/firebaseAuth.ts`); the MCP approval endpoint must keep using
+ * this one, so an MCP access token can never approve a new connection.
+ */
+export function verifyFirebaseIdToken(
+  token: string
+): Promise<admin.auth.DecodedIdToken> {
+  return getFirebaseAdmin().auth().verifyIdToken(token);
+}

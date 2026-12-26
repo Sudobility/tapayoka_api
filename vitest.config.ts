@@ -13,7 +13,11 @@ export default defineConfig({
     // which vitest uses for bare dependencies, does not.
     server: {
       deps: {
-        inline: ["@sudobility/auth_service", "@sudobility/entity_service"],
+        inline: [
+          "@sudobility/auth_service",
+          "@sudobility/entity_service",
+          "@sudobility/mcp_service",
+        ],
       },
     },
   },
