@@ -1,6 +1,6 @@
 {
   "name": "tapayoka_api",
-  "version": "0.0.87",
+  "version": "0.0.88",
   "module": "src/index.ts",
   "type": "module",
   "private": true,
@@ -37,7 +37,7 @@
     "@sudobility/auth_service": "^1.1.37",
     "@sudobility/entity_service": "^1.0.57",
     "@sudobility/mcp_service": "^0.1.0",
-    "@sudobility/tapayoka_types": "^0.0.73",
+    "@sudobility/tapayoka_types": ">=0.0.73",
     "@sudobility/types": "^1.11.3",
     "drizzle-orm": "~0.45.4",
     "ethers": "~6.17.0",
